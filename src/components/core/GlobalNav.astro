@@ -1,0 +1,211 @@
+---
+
+---
+
+<nav
+  id="global-nav"
+  class="fixed top-5 left-1/2 z-50 w-[92%] max-w-2xl"
+  style="transform: translateX(-50%); transition: transform 0.5s cubic-bezier(0.4,0,0.2,1), opacity 0.5s ease; will-change: transform;"
+  role="navigation"
+  aria-label="Main navigation"
+>
+  <div
+    class="px-5 py-2.5 rounded-full border border-border-hairline bg-bg-midnight/80 backdrop-blur-xl flex items-center justify-between gap-4"
+  >
+    <!-- Monogram logo -->
+    <a
+      href="#hero"
+      class="relative group font-display text-sm font-semibold tracking-wider text-white flex-shrink-0 flex items-center gap-2 overflow-hidden"
+    >
+      <img src="/LOGO1.webp" alt="Logo" class="w-12 h-5" />
+      <span
+        class="absolute bottom-0 left-0 w-full h-px bg-electric-blue scale-x-0 origin-left transition-transform duration-300 group-hover:scale-x-100"
+        aria-hidden="true"></span>
+    </a>
+
+    <!-- Desktop nav links -->
+    <div
+      class="hidden sm:flex items-center gap-1 font-mono text-[10px] font-medium tracking-wider text-gray-muted"
+    >
+      {
+        ["about", "skills", "projects", "timeline", "social", "faq"].map(
+          (id) => (
+            <a
+              href={`#${id}`}
+              class={`nav-link px-3 py-1.5 rounded-full hover:text-white hover:bg-white/5 transition-all duration-300 uppercase`}
+              data-section={id}
+            >
+              {id}
+            </a>
+          ),
+        )
+      }
+    </div>
+
+    <!-- Mobile hamburger -->
+    <button
+      id="nav-toggle"
+      class="sm:hidden w-8 h-8 flex flex-col justify-center items-center gap-1.5 group"
+      aria-label="Toggle navigation menu"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+    >
+      <span
+        class="hamburger-line w-5 h-px bg-white/70 transition-all duration-300 group-hover:bg-white origin-center"
+      ></span>
+      <span
+        class="hamburger-line w-4 h-px bg-white/70 transition-all duration-300 group-hover:bg-white group-hover:w-5 origin-center"
+      ></span>
+      <span
+        class="hamburger-line w-5 h-px bg-white/70 transition-all duration-300 group-hover:bg-white origin-center"
+      ></span>
+    </button>
+  </div>
+
+  <!-- Mobile menu dropdown -->
+  <div
+    id="mobile-menu"
+    class="mt-2 px-4 py-4 rounded-2xl border border-border-hairline bg-bg-midnight/95 backdrop-blur-xl hidden"
+    aria-hidden="true"
+  >
+    <div
+      class="flex flex-col gap-1 font-mono text-[11px] font-medium tracking-wider text-gray-muted"
+    >
+      {
+        ["about", "skills", "projects", "timeline", "social", "faq"].map(
+          (id) => (
+            <a
+              href={`#${id}`}
+              class="mobile-nav-link px-4 py-3 rounded-xl hover:text-white hover:bg-white/5 transition-all duration-200 uppercase"
+            >
+              {id}
+            </a>
+          ),
+        )
+      }
+    </div>
+  </div>
+</nav>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const nav = document.getElementById("global-nav");
+    const toggle = document.getElementById("nav-toggle");
+    const menu = document.getElementById("mobile-menu");
+    const lines = document.querySelectorAll<HTMLElement>(".hamburger-line");
+    if (!nav || !toggle || !menu) return;
+
+    // ── Scroll hide / show — throttled to rAF ───────────────────────────────
+    let lastY = window.scrollY;
+    let scrollRafId = 0;
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!scrollRafId) {
+          scrollRafId = requestAnimationFrame(() => {
+            const y = window.scrollY;
+            if (y > 80 && y > lastY) {
+              nav.style.transform = "translateX(-50%) translateY(-90px)";
+              nav.style.opacity = "0";
+            } else {
+              nav.style.transform = "translateX(-50%) translateY(0)";
+              nav.style.opacity = "1";
+            }
+            lastY = y;
+            scrollRafId = 0;
+          });
+        }
+      },
+      { passive: true },
+    );
+
+    // ── Mobile hamburger ────────────────────────────────────────────────────
+    let menuOpen = false;
+
+    toggle.addEventListener("click", () => {
+      menuOpen = !menuOpen;
+      toggle.setAttribute("aria-expanded", String(menuOpen));
+      menu.setAttribute("aria-hidden", String(!menuOpen));
+
+      if (menuOpen) {
+        menu.classList.remove("hidden");
+        requestAnimationFrame(() => {
+          menu.style.opacity = "0";
+          menu.style.transform = "translateY(-8px)";
+          menu.style.transition = "opacity 0.25s ease, transform 0.25s ease";
+          requestAnimationFrame(() => {
+            menu.style.opacity = "1";
+            menu.style.transform = "translateY(0)";
+          });
+        });
+        // Animate hamburger → X
+        lines[0].style.transform = "rotate(45deg) translate(4px, 4px)";
+        lines[1].style.opacity = "0";
+        lines[2].style.transform = "rotate(-45deg) translate(4px, -4px)";
+      } else {
+        menu.style.opacity = "0";
+        menu.style.transform = "translateY(-8px)";
+        setTimeout(() => menu.classList.add("hidden"), 250);
+        lines[0].style.transform = "";
+        lines[1].style.opacity = "";
+        lines[2].style.transform = "";
+      }
+    });
+
+    // Close menu when a link is tapped on mobile
+    document.querySelectorAll(".mobile-nav-link").forEach((link) => {
+      link.addEventListener("click", () => {
+        menuOpen = false;
+        toggle.setAttribute("aria-expanded", "false");
+        menu.setAttribute("aria-hidden", "true");
+        menu.classList.add("hidden");
+        lines[0].style.transform = "";
+        lines[1].style.opacity = "";
+        lines[2].style.transform = "";
+      });
+    });
+
+    // ── Magnetic hover (desktop links) — rect cached on mouseenter ────────────
+    document.querySelectorAll(".nav-link").forEach((link) => {
+      let cachedRect: DOMRect | null = null;
+
+      link.addEventListener("mouseenter", () => {
+        cachedRect = link.getBoundingClientRect();
+      });
+      link.addEventListener("mousemove", (e) => {
+        if (!cachedRect) return;
+        const me = e as MouseEvent;
+        const x = (me.clientX - cachedRect.left - cachedRect.width / 2) * 0.25;
+        const y = (me.clientY - cachedRect.top - cachedRect.height / 2) * 0.25;
+        (link as HTMLElement).style.transform = `translate(${x}px, ${y}px)`;
+      });
+      link.addEventListener("mouseleave", () => {
+        cachedRect = null;
+        (link as HTMLElement).style.transform = "";
+      });
+    });
+
+    // ── Active section highlighting ──────────────────────────────────────────
+    const sections = document.querySelectorAll("section[id]");
+    const desktopLinks = document.querySelectorAll(".nav-link");
+
+    const sectionObs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const id = entry.target.id;
+            desktopLinks.forEach((link) => {
+              const active = link.getAttribute("data-section") === id;
+              link.classList.toggle("text-white", active);
+              link.classList.toggle("bg-white/5", active);
+            });
+          }
+        });
+      },
+      { rootMargin: "-20% 0px -60% 0px", threshold: 0 },
+    );
+
+    sections.forEach((s) => sectionObs.observe(s));
+  });
+</script>

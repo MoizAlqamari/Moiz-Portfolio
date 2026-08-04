@@ -1,0 +1,140 @@
+---
+const year = new Date().getFullYear();
+---
+
+<footer
+  class="w-full px-6 pt-24 pb-12 border-t border-border-hairline/20 bg-transparent relative overflow-hidden"
+>
+  <!-- Spine terminal anchor — path dissolves here -->
+  <div
+    data-spine-anchor
+    class="absolute left-1/2 top-12 -translate-x-1/2 w-1 h-1 pointer-events-none opacity-0"
+  >
+  </div>
+
+  <!-- Final ambient glow that fades with the Spine -->
+  <div
+    id="footer-glow"
+    class="absolute left-1/2 top-0 -translate-x-1/2 w-[600px] h-[300px] rounded-full bg-electric-glow blur-[100px] pointer-events-none -z-10 opacity-10 animate-pulse"
+    style="animation-duration: 10s;"
+  >
+  </div>
+
+  <div class="max-w-6xl mx-auto flex flex-col gap-24">
+    <!-- Large Closing Statement -->
+    <div
+      class="flex flex-col gap-6 text-center max-w-2xl mx-auto"
+      id="footer-hero"
+    >
+      <p
+        class="font-mono text-[10px] uppercase tracking-[0.3em] text-gray-muted/60 opacity-0"
+        id="footer-eyebrow"
+      >
+        END OF EXHIBITION
+      </p>
+      <h2
+        class="font-display text-4xl sm:text-6xl md:text-7xl font-semibold tracking-[-0.03em] text-white opacity-0 leading-[1.0]"
+        id="footer-title"
+      >
+        Let's make something<br />
+        <span class="text-electric-blue-light">extraordinary.</span>
+      </h2>
+
+      <div class="opacity-0" id="footer-cta">
+        <a
+          target="_blank"
+          href="https://www.instagram.com/moiz_alqamari/"
+          class="inline-flex items-center gap-3 font-text text-base text-white border border-border-hairline rounded-full px-8 py-3.5 hover:border-electric-blue/60 hover:bg-electric-blue/5 transition-all duration-400 group mt-4"
+        >
+          Say Hello
+          <span
+            class="group-hover:translate-x-1 transition-transform duration-300"
+            >&rarr;</span
+          >
+        </a>
+      </div>
+    </div>
+
+    <!-- Bottom footer bar -->
+    <div
+      class="flex flex-col sm:flex-row justify-between items-center gap-6 pt-8 border-t border-border-hairline/30"
+    >
+      <div class="flex flex-col gap-1">
+        <span class="font-display text-sm font-semibold text-white"
+          >Moiz Alqamari</span
+        >
+        <span
+          class="font-mono text-[9px] text-gray-500 uppercase tracking-widest"
+          >Creative Developer &middot; UI/UX Designer</span
+        >
+      </div>
+
+      <span
+        class="font-mono text-[9px] text-gray-500 uppercase tracking-widest"
+      >
+        &copy; {year} &mdash; All Rights Reserved
+      </span>
+
+      <a
+        href="#hero"
+        class="font-mono text-[10px] text-gray-muted hover:text-white transition-colors duration-300 uppercase tracking-widest flex items-center gap-2 group"
+      >
+        <span
+          class="group-hover:-translate-y-1 transition-transform duration-300"
+          >&uarr;</span
+        >
+        Back to Top
+      </a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  import { animate } from "animejs";
+
+  document.addEventListener("astro:page-load", () => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            // Staggered appearance of footer text
+            animate("#footer-eyebrow", {
+              opacity: [0, 0.6],
+              translateY: [12, 0],
+              duration: 1000,
+              easing: "easeOutExpo",
+              delay: 100,
+            });
+            animate("#footer-title", {
+              opacity: [0, 1],
+              translateY: [24, 0],
+              duration: 1200,
+              easing: "easeOutExpo",
+              delay: 250,
+            });
+            animate("#footer-cta", {
+              opacity: [0, 1],
+              translateY: [16, 0],
+              duration: 1000,
+              easing: "easeOutExpo",
+              delay: 500,
+            });
+
+            // Brighten the footer glow as the Spine dissolves
+            animate("#footer-glow", {
+              opacity: [0.1, 0.35],
+              duration: 2000,
+              easing: "easeOutExpo",
+            });
+
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.2 },
+    );
+
+    const footerHero = document.getElementById("footer-hero");
+    if (footerHero) observer.observe(footerHero);
+  });
+</script>

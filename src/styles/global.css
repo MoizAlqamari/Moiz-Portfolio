@@ -1,0 +1,213 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-bg-dark: #020608;
+  --color-bg-midnight: #050c0f;
+  --color-electric-blue: #0066cc;
+  --color-electric-blue-light: #2997ff;
+  --color-electric-glow: rgba(0, 102, 204, 0.15);
+  --color-teal-glow: rgba(13, 148, 136, 0.15);
+  --color-white: #ffffff;
+  --color-gray-muted: #86868b;
+  --color-border-hairline: rgba(255, 255, 255, 0.08);
+
+  --font-display: "SF Pro Display", "Inter", system-ui, -apple-system, sans-serif;
+  --font-text: "SF Pro Text", "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", monospace;
+
+  --animate-spine-pulse: spine-pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  --animate-glow-drift: glow-drift 10s linear infinite;
+
+  @keyframes spine-pulse {
+    0%, 100% {
+      opacity: 0.7;
+      filter: drop-shadow(0 0 2px rgba(41, 151, 255, 0.3));
+    }
+    50% {
+      opacity: 1;
+      filter: drop-shadow(0 0 8px rgba(41, 151, 255, 0.8));
+    }
+  }
+
+  @keyframes glow-drift {
+    0% {
+      transform: translate(-10%, -10%) rotate(0deg);
+    }
+    100% {
+      transform: translate(-10%, -10%) rotate(360deg);
+    }
+  }
+}
+
+/* Custom Base Layer overrides */
+@layer base {
+  html,
+  body {
+    background-color: #030507;
+    background-image: 
+      radial-gradient(ellipse 90% 65% at 50% -10%, rgba(13, 148, 136, 0.06) 0%, rgba(0, 102, 204, 0.04) 40%, transparent 80%),
+      radial-gradient(ellipse 70% 50% at 85% 35%, rgba(6, 182, 212, 0.04) 0%, transparent 70%),
+      radial-gradient(ellipse 70% 60% at 15% 65%, rgba(16, 185, 129, 0.03) 0%, transparent 70%),
+      radial-gradient(ellipse 80% 60% at 50% 105%, rgba(13, 148, 136, 0.05) 0%, rgba(0, 102, 204, 0.03) 50%, transparent 80%);
+    background-attachment: fixed;
+    color: var(--color-white);
+    font-family: var(--font-text);
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    overflow-x: hidden;
+    scroll-behavior: auto; /* Managed by Lenis */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Custom Selection styling */
+  ::selection {
+    background-color: var(--color-electric-blue);
+    color: var(--color-white);
+  }
+
+  /* Focus outline styles matching design-taste guidelines */
+  *:focus-visible {
+    outline: 2px solid var(--color-electric-blue-light);
+    outline-offset: 4px;
+  }
+}
+
+/* Custom Utilities for The Spine Exhibition */
+@layer utilities {
+  .text-glow {
+    text-shadow: 0 0 12px rgba(255, 255, 255, 0.15);
+  }
+
+  .blue-glow-ambient {
+    filter: drop-shadow(0 0 40px rgba(0, 102, 204, 0.12));
+  }
+
+  /* Hide default scrollbar but keep functionality */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  
+  /* Scrollbar styles for normal content */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-bg-dark);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-electric-blue);
+  }
+}
+
+/* Lenis CSS integration */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-scrolling iframe {
+  pointer-events: none;
+}
+
+/* === Exhibition Global Animations === */
+
+/* Circular orbit keyframe used by portrait particle dot */
+@keyframes orbit {
+  0%   { transform: rotate(0deg)   translateX(var(--orbit-r, 110px)) rotate(0deg); }
+  100% { transform: rotate(360deg) translateX(var(--orbit-r, 110px)) rotate(-360deg); }
+}
+
+/* Spine draw-in — used by SpineOverlay.astro via inline <style> */
+@keyframes draw-spine {
+  to { stroke-dashoffset: 0; }
+}
+
+/* Spine glow pulse */
+@keyframes spine-pulse {
+  0%, 100% {
+    opacity: 0.7;
+    filter: drop-shadow(0 0 2px rgba(41, 151, 255, 0.3));
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 10px rgba(41, 151, 255, 0.9));
+  }
+}
+
+/* Gentle vertical floating for ambient elements */
+@keyframes float-y {
+  0%, 100% { transform: translateY(0);    }
+  50%       { transform: translateY(-12px); }
+}
+
+/* Cursor glow follower — GPU composited via transform, never triggers layout */
+#cursor-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 320px;
+  height: 320px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(13, 148, 136, 0.04) 0%, rgba(0, 102, 204, 0.03) 45%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+  transform: translate(-9999px, -9999px);
+  will-change: transform;
+}
+
+/* Accessibility: disable all CSS animations for reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  #cursor-glow { display: none; }
+  #spine-path, #spine-path-glow, #spine-path-halo { animation: none !important; stroke-dashoffset: 0 !important; }
+  #ambient-bg { display: none; }
+}
+
+/* Ambient glow well drift animations */
+@keyframes ambientDrift1 {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(-8%, 12%) scale(1.15); }
+}
+@keyframes ambientDrift2 {
+  from { transform: translate(0, 0) scale(1.1); }
+  to   { transform: translate(10%, -8%) scale(0.9); }
+}
+@keyframes ambientDrift3 {
+  from { transform: translate(0, 0) scale(0.95); }
+  to   { transform: translate(5%, -15%) scale(1.2); }
+}
+
+/* Off-screen sections deferred rendering */
+section:not(#hero) {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 100dvh;
+}
+

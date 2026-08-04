@@ -1,0 +1,74 @@
+---
+const steps = [
+  { num: "01", name: "Discover", desc: "Deep research into user needs, competitive landscape, and technical feasibility. Every assumption gets challenged." },
+  { num: "02", name: "Wireframe", desc: "Rapid lo-fi sketching to test layout hypotheses before touching color or type." },
+  { num: "03", name: "Design", desc: "Building the full design system — tokens, component library, and interaction states — before the first dev sprint." },
+  { num: "04", name: "Prototype", desc: "High-fidelity interactive prototypes that feel real enough to test with humans, not just stakeholders." },
+  { num: "05", name: "Develop", desc: "Production-grade Astro and TypeScript with semantic HTML, performance budgets, and clean component boundaries." },
+  { num: "06", name: "Optimize", desc: "Lighthouse audits, Core Web Vitals tuning, and accessibility compliance before every release." },
+  { num: "07", name: "Launch", desc: "Staged deployment with rollback strategy. The launch is the beginning, not the finish line." },
+];
+---
+<section id="process" class="min-h-[100dvh] w-full flex items-center px-6 py-24 relative overflow-hidden bg-transparent border-t border-border-hairline/20">
+  <div class="max-w-6xl w-full mx-auto flex flex-col gap-16 z-10">
+    
+    <div class="flex flex-col gap-4">
+      <p class="font-mono text-[10px] uppercase tracking-[0.25em] text-gray-muted">EXHIBITION 05 / WORKFLOW</p>
+      <h2 class="font-display text-4xl sm:text-5xl font-semibold tracking-tight text-white">
+        Creative Journey
+      </h2>
+    </div>
+
+    <!-- Staggered horizontal flow -->
+    <div id="process-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      {steps.map((step, i) => (
+        <div
+          class="process-step opacity-0 translate-y-8 p-7 rounded-xl border border-border-hairline bg-bg-midnight/85 backdrop-blur-md hover:border-electric-blue/40 hover:bg-bg-midnight/95 transition-all duration-400 group flex flex-col gap-4 relative"
+          data-index={i}
+        >
+          <!-- Spine anchor -->
+          <div data-spine-anchor class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-1 h-1 pointer-events-none opacity-0"></div>
+
+          <!-- Step number (large, ghost) -->
+          <span class="font-display text-5xl font-bold text-electric-blue/15 group-hover:text-electric-blue/30 transition-colors duration-400 leading-none select-none">
+            {step.num}
+          </span>
+
+          <div class="flex flex-col gap-2">
+            <h3 class="font-display text-base font-semibold text-white tracking-tight">{step.name}</h3>
+            <p class="font-text text-xs text-gray-muted leading-relaxed">{step.desc}</p>
+          </div>
+
+          <!-- Arrow connector between cards (hidden on last) -->
+          {i < steps.length - 1 && (
+            <div class="absolute -right-3 top-1/2 -translate-y-1/2 w-6 h-[1px] bg-border-hairline/40 hidden lg:block"></div>
+          )}
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  import { animate, stagger } from 'animejs';
+
+  document.addEventListener('astro:page-load', () => {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          animate('.process-step', {
+            opacity: [0, 1],
+            translateY: [32, 0],
+            duration: 900,
+            delay: stagger(90),
+            easing: 'easeOutExpo',
+          });
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    const grid = document.getElementById('process-grid');
+    if (grid) observer.observe(grid);
+  });
+</script>

@@ -1,0 +1,295 @@
+---
+---
+<!--
+  Ambient background layer (z-0) — three slow-drifting radial glow wells
+  that sit behind everything, giving the dark canvas atmospheric depth.
+-->
+<div
+  class="fixed inset-0 pointer-events-none overflow-hidden"
+  style="z-index: 0;"
+  aria-hidden="true"
+>
+  <!-- Glow well 1: top-center, primary blue -->
+  <div
+    class="absolute rounded-full"
+    style="
+      top: -20%; left: 30%; width: 70vw; height: 70vw;
+      background: radial-gradient(circle, rgba(0,102,204,0.08) 0%, transparent 70%);
+      filter: blur(60px);
+      animation: ambientDrift1 18s ease-in-out infinite alternate;
+    "
+  ></div>
+  <!-- Glow well 2: mid-right, sky blue -->
+  <div
+    class="absolute rounded-full"
+    style="
+      top: 40%; right: -10%; width: 55vw; height: 55vw;
+      background: radial-gradient(circle, rgba(41,151,255,0.06) 0%, transparent 70%);
+      filter: blur(80px);
+      animation: ambientDrift2 22s ease-in-out infinite alternate;
+    "
+  ></div>
+  <!-- Glow well 3: bottom-left, deep blue -->
+  <div
+    class="absolute rounded-full"
+    style="
+      bottom: -10%; left: 10%; width: 50vw; height: 50vw;
+      background: radial-gradient(circle, rgba(0,102,204,0.07) 0%, transparent 70%);
+      filter: blur(100px);
+      animation: ambientDrift3 25s ease-in-out infinite alternate;
+    "
+  ></div>
+</div>
+
+<!--
+  Spine SVG overlay (z-1) — the animated flowing line through all sections.
+-->
+<div
+  class="fixed inset-0 pointer-events-none overflow-hidden"
+  style="z-index: 0;"
+  id="spine-container"
+>
+  <svg
+    id="spine-svg"
+    class="absolute top-0 left-0 w-full h-full"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <defs>
+      <!--
+        Glow filter: two gaussian blur passes merged with the source
+        gives a tight inner glow + soft wide corona.
+      -->
+      <filter id="spine-glow" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="2"  result="blur-tight" />
+        <feGaussianBlur in="SourceGraphic" stdDeviation="8"  result="blur-wide" />
+        <feMerge>
+          <feMergeNode in="blur-wide"  />
+          <feMergeNode in="blur-tight" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+
+      <filter id="particle-glow" x="-150%" y="-150%" width="400%" height="400%" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="2.5" result="blur" />
+        <feMerge>
+          <feMergeNode in="blur" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+
+      <!--
+        Spine gradient — userSpaceOnUse so y1/y2 are viewport pixels.
+        JS syncs y2 = window.innerHeight each frame so the gradient always
+        spans the visible window regardless of viewport size.
+      -->
+      <linearGradient
+        id="spine-gradient"
+        x1="0" y1="0" x2="0" y2="800"
+        gradientUnits="userSpaceOnUse"
+      >
+        <stop offset="0%"   stop-color="#2997ff" stop-opacity="0.0" />
+        <stop offset="6%"   stop-color="#2997ff" stop-opacity="1.0" />
+        <stop offset="40%"  stop-color="#0066cc" stop-opacity="0.9" />
+        <stop offset="60%"  stop-color="#0066cc" stop-opacity="0.9" />
+        <stop offset="94%"  stop-color="#2997ff" stop-opacity="0.7" />
+        <stop offset="100%" stop-color="#2997ff" stop-opacity="0.0" />
+      </linearGradient>
+
+      <linearGradient
+        id="glow-gradient"
+        x1="0" y1="0" x2="0" y2="800"
+        gradientUnits="userSpaceOnUse"
+      >
+        <stop offset="0%"   stop-color="#2997ff" stop-opacity="0.0" />
+        <stop offset="8%"   stop-color="#2997ff" stop-opacity="0.5" />
+        <stop offset="50%"  stop-color="#0066cc" stop-opacity="0.4" />
+        <stop offset="92%"  stop-color="#2997ff" stop-opacity="0.3" />
+        <stop offset="100%" stop-color="#2997ff" stop-opacity="0.0" />
+      </linearGradient>
+    </defs>
+
+    <!-- Wide soft corona glow -->
+    <path
+      id="spine-path-glow"
+      fill="none"
+      stroke="url(#glow-gradient)"
+      stroke-width="14"
+      stroke-linecap="round"
+      opacity="0.4"
+      filter="url(#spine-glow)"
+    />
+
+    <!-- Core bright line -->
+    <path
+      id="spine-path"
+      fill="none"
+      stroke="url(#spine-gradient)"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      opacity="1"
+    />
+
+    <!-- Travelling particles -->
+    <circle class="spine-particle" r="2"   fill="#ffffff" opacity="0.9" filter="url(#particle-glow)" />
+    <circle class="spine-particle" r="1.5" fill="#2997ff" opacity="1.0" filter="url(#particle-glow)" />
+    <circle class="spine-particle" r="2.5" fill="#ffffff" opacity="0.7" filter="url(#particle-glow)" />
+  </svg>
+</div>
+
+<script>
+  import { getCurvePath, lerp, simpleNoise } from '../../utils/spine-math';
+  import { animate, svg, stagger } from 'animejs';
+
+  document.addEventListener('astro:page-load', () => {
+    const spinePath     = document.getElementById('spine-path')      as SVGPathElement | null;
+    const spinePathGlow = document.getElementById('spine-path-glow') as SVGPathElement | null;
+    if (!spinePath || !spinePathGlow) return;
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // ── Sync gradient y2 to viewport height ────────────────────────────────
+    function syncGradientHeight() {
+      const h = String(window.innerHeight);
+      const sg = document.getElementById('spine-gradient') as SVGLinearGradientElement | null;
+      const gg = document.getElementById('glow-gradient')  as SVGLinearGradientElement | null;
+      if (sg) sg.setAttribute('y2', h);
+      if (gg) gg.setAttribute('y2', h);
+    }
+    syncGradientHeight();
+    window.addEventListener('resize', syncGradientHeight, { passive: true });
+
+    // ── Anchor system ───────────────────────────────────────────────────────
+    let anchorEls:     Element[] = [];
+    let basePoints:    { x: number; y: number }[] = [];
+    let currentPoints: { x: number; y: number }[] = [];
+
+    function collectAnchors() {
+      anchorEls = Array.from(document.querySelectorAll('[data-spine-anchor]'));
+    }
+
+    function readAnchorPositions() {
+      const next = anchorEls.map(el => {
+        const r = el.getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      });
+      if (next.length !== currentPoints.length) {
+        currentPoints = next.map(p => ({ ...p }));
+      }
+      basePoints = next;
+    }
+
+    collectAnchors();
+    readAnchorPositions();
+
+    let resizeTimer: ReturnType<typeof setTimeout>;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => { collectAnchors(); readAnchorPositions(); }, 120);
+    }, { passive: true });
+
+    // ── Draw-in animation ───────────────────────────────────────────────────
+    function kickoffDrawIn() {
+      if (reduced || basePoints.length < 2) return;
+
+      const initialD = getCurvePath(basePoints, 0.22);
+      spinePath!.setAttribute('d', initialD);
+      spinePathGlow!.setAttribute('d', initialD);
+
+      const len = spinePath!.getTotalLength() || 8000;
+      [spinePath!, spinePathGlow!].forEach(p => {
+        p.style.strokeDasharray  = String(len);
+        p.style.strokeDashoffset = String(len);
+        p.style.transition = 'stroke-dashoffset 3.5s cubic-bezier(0.16, 1, 0.3, 1)';
+      });
+
+      // Double rAF to ensure the dash values are painted before we remove offset
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        spinePath!.style.strokeDashoffset     = '0';
+        spinePathGlow!.style.strokeDashoffset = '0';
+      }));
+    }
+
+    kickoffDrawIn();
+
+    // ── Mouse repulsion ─────────────────────────────────────────────────────
+    const mouse = { x: -9999, y: -9999 };
+    window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
+    window.addEventListener('mouseleave', () => { mouse.x = -9999; mouse.y = -9999; });
+
+    // ── Physics render loop ─────────────────────────────────────────────────
+    let time = 0;
+    let particlesInited = false;
+
+    function renderLoop() {
+      readAnchorPositions();
+      syncGradientHeight();
+
+      if (reduced) {
+        const d = getCurvePath(basePoints);
+        spinePath!.setAttribute('d', d);
+        spinePathGlow!.setAttribute('d', d);
+        requestAnimationFrame(renderLoop);
+        return;
+      }
+
+      time += 0.012;
+
+      const lenis    = (window as any).lenis;
+      const velocity = lenis ? Math.abs(lenis.velocity) : 0;
+      const n        = basePoints.length;
+
+      for (let i = 0; i < n; i++) {
+        const bp = basePoints[i];
+        const cp = currentPoints[i];
+        if (!bp || !cp) continue;
+
+        // Organic noise — amplitude is highest in the middle of the path
+        const sf     = Math.sin((i / Math.max(n - 1, 1)) * Math.PI);
+        const noiseX = simpleNoise(time + i * 0.7, 1.8, 12 + sf * 28);
+        const noiseY = simpleNoise(time * 0.8 + i, 1.2, 4  + sf * 6);
+
+        // Mouse repulsion (viewport coords match fixed overlay)
+        let fx = 0, fy = 0;
+        const dx   = mouse.x - cp.x;
+        const dy   = mouse.y - cp.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 220 && dist > 0) {
+          const s = 1 - dist / 220;
+          fx = -(dx / dist) * s * 50;
+          fy = -(dy / dist) * s * 18;
+        }
+
+        // Scroll-velocity warp
+        const vw = Math.sin(time * 8 + i) * velocity * 0.9;
+
+        cp.x = lerp(cp.x, bp.x + noiseX + fx + vw, 0.08);
+        cp.y = lerp(cp.y, bp.y + noiseY + fy,       0.08);
+      }
+
+      const d = getCurvePath(currentPoints, 0.22);
+      spinePath!.setAttribute('d', d);
+      spinePathGlow!.setAttribute('d', d);
+
+      // Start particle animation after the draw-in has finished (~3.5s)
+      if (!particlesInited && time > 3.5) {
+        particlesInited = true;
+        try {
+          animate('.spine-particle', {
+            ...svg.createMotionPath('#spine-path'),
+            duration: 9000,
+            loop:     true,
+            delay:    stagger(3000),
+            ease:     'linear',
+          });
+        } catch (_) {
+          // createMotionPath can throw if the path has no length yet; safe to ignore
+        }
+      }
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    requestAnimationFrame(renderLoop);
+  });
+</script>

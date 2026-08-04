@@ -1,0 +1,147 @@
+---
+const milestones = [
+  {
+    year: "2021",
+    title: "First Line of Code",
+    org: "Self-Taught",
+    side: "left",
+    desc: "Started with HTML and CSS — building static pages and realising that the gap between a design and a live website was something I wanted to close completely.",
+  },
+  {
+    year: "2022",
+    title: "JavaScript & DOM Mastery",
+    org: "Independent Study",
+    side: "right",
+    desc: "Moved beyond templates into event-driven logic, async JavaScript, and the art of making the browser respond to human intention with precision.",
+  },
+  {
+    year: "2023",
+    title: "Design Systems & UI/UX",
+    org: "Personal Projects",
+    side: "left",
+    desc: "Discovered that great interfaces begin in Figma, not in code. Built a design token system and component library that taught me consistency at scale.",
+  },
+  {
+    year: "2024",
+    title: "Frameworks & Motion Design",
+    org: "Production Builds",
+    side: "right",
+    desc: "Shipped production sites with React and Astro. Began studying animation seriously — scroll choreography, physics easing, and the invisible craft of timing.",
+  },
+  {
+    year: "2025",
+    title: "The Spine — Exhibition Portfolio",
+    org: "Personal Magnum Opus",
+    side: "left",
+    desc: "Conceived and built this website. A continuous interactive exhibition driven by an organic SVG physics engine that has no beginning and no end.",
+  },
+];
+---
+
+<section id="timeline" class="min-h-[100dvh] w-full px-6 py-24 relative overflow-hidden bg-transparent border-t border-border-hairline/20">
+  <!-- Ambient left glow -->
+  <div class="absolute left-0 top-1/3 w-[400px] h-[600px] bg-electric-glow blur-[120px] pointer-events-none -z-10 opacity-15 rounded-full"></div>
+
+  <div class="max-w-5xl w-full mx-auto flex flex-col gap-20 z-10 relative">
+
+    <div class="flex flex-col gap-4">
+      <p class="font-mono text-[10px] uppercase tracking-[0.25em] text-gray-muted">EXHIBITION 06 / HISTORY</p>
+      <h2 class="font-display text-4xl sm:text-5xl font-semibold tracking-tight text-white">
+        Timeline
+      </h2>
+    </div>
+
+    <!-- Vertical timeline list -->
+    <div class="relative flex flex-col gap-0" id="timeline-list">
+
+      <!-- Central spine line -->
+      <div class="absolute left-6 md:left-1/2 top-0 bottom-0 w-px bg-border-hairline/40 md:-translate-x-px pointer-events-none" aria-hidden="true"></div>
+
+      {milestones.map((item, i) => (
+        <div
+          class="timeline-entry opacity-0 relative flex flex-col md:grid md:grid-cols-2 gap-0 pb-16 last:pb-0"
+          data-index={i}
+          data-side={item.side}
+        >
+          <!-- Node dot -->
+          <div
+            class="timeline-node absolute left-6 md:left-1/2 top-2 w-3 h-3 -translate-x-1/2 rounded-full bg-bg-dark border border-border-hairline/60 z-10 transition-all duration-500"
+            data-index={i}
+          >
+            <div data-spine-anchor class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-1 h-1 pointer-events-none opacity-0"></div>
+          </div>
+
+          {item.side === 'left' ? (
+            <>
+              {/* LEFT side content */}
+              <div class="pl-14 md:pl-0 md:pr-12 flex flex-col gap-2 md:text-right">
+                <span class="font-mono text-[10px] text-electric-blue-light tracking-[0.2em] uppercase">{item.year}</span>
+                <h3 class="font-display text-xl font-semibold text-white">{item.title}</h3>
+                <span class="font-mono text-[9px] text-gray-500 uppercase tracking-widest">{item.org}</span>
+                <p class="font-text text-sm text-gray-muted leading-relaxed">{item.desc}</p>
+              </div>
+              {/* Empty right */}
+              <div class="hidden md:block"></div>
+            </>
+          ) : (
+            <>
+              {/* Empty left */}
+              <div class="hidden md:block"></div>
+              {/* RIGHT side content */}
+              <div class="pl-14 md:pl-12 flex flex-col gap-2">
+                <span class="font-mono text-[10px] text-electric-blue-light tracking-[0.2em] uppercase">{item.year}</span>
+                <h3 class="font-display text-xl font-semibold text-white">{item.title}</h3>
+                <span class="font-mono text-[9px] text-gray-500 uppercase tracking-widest">{item.org}</span>
+                <p class="font-text text-sm text-gray-muted leading-relaxed">{item.desc}</p>
+              </div>
+            </>
+          )}
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const entries = document.querySelectorAll('.timeline-entry');
+    const nodes   = document.querySelectorAll('.timeline-node');
+
+    entries.forEach((entry, i) => {
+      const side = (entry as HTMLElement).dataset.side || 'left';
+      const node = nodes[i] as HTMLElement | undefined;
+
+      const obs = new IntersectionObserver((hits) => {
+        hits.forEach(hit => {
+          if (!hit.isIntersecting) return;
+
+          // Slide in from correct side
+          (entry as HTMLElement).style.transition = 'opacity 0.9s cubic-bezier(0.16,1,0.3,1), transform 0.9s cubic-bezier(0.16,1,0.3,1)';
+          (entry as HTMLElement).style.transform  = 'translateX(0)';
+          (entry as HTMLElement).style.opacity    = '1';
+
+          // Light up node
+          if (node) {
+            setTimeout(() => {
+              node.style.borderColor = 'var(--color-electric-blue)';
+              node.style.backgroundColor = 'var(--color-electric-blue)';
+              node.style.boxShadow  = '0 0 16px rgba(0,102,204,0.7)';
+              node.style.transform  = 'translateX(-50%) scale(1.4)';
+              setTimeout(() => {
+                node.style.transform = 'translateX(-50%) scale(1)';
+              }, 300);
+            }, 200);
+          }
+
+          obs.disconnect();
+        });
+      }, { threshold: 0.4 });
+
+      // Set initial offset direction before observing
+      const offset = side === 'left' ? '-24px' : '24px';
+      (entry as HTMLElement).style.transform = `translateX(${offset})`;
+
+      obs.observe(entry);
+    });
+  });
+</script>

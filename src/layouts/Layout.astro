@@ -1,0 +1,116 @@
+---
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+---
+<!doctype html>
+<html lang="en" class="bg-bg-dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- Primary SEO -->
+    <title>Moiz Alqamari — The Spine Exhibition Portfolio</title>
+    <meta name="description"   content="The Spine — an award-quality interactive digital exhibition portfolio by Moiz Alqamari, Creative Developer and UI/UX Designer based in Pakistan." />
+    <meta name="author"        content="Moiz Alqamari" />
+    <meta name="keywords"      content="Moiz Alqamari, Creative Developer, Frontend Developer, UI UX Designer, Portfolio, Astro, TypeScript, Tailwind CSS, Anime.js, Interactive Design, Web Animation, Pakistan" />
+    <link rel="canonical"      href="https://moizalqamari.com/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type"        content="website" />
+    <meta property="og:url"         content="https://moizalqamari.com/" />
+    <meta property="og:title"       content="Moiz Alqamari — The Spine Exhibition Portfolio" />
+    <meta property="og:description" content="The Spine — an award-quality interactive digital exhibition portfolio by Moiz Alqamari, Creative Developer and UI/UX Designer." />
+    <meta property="og:site_name"   content="Moiz Alqamari Portfolio" />
+    <meta property="og:locale"      content="en_US" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card"        content="summary_large_image" />
+    <meta name="twitter:title"       content="Moiz Alqamari — The Spine Exhibition Portfolio" />
+    <meta name="twitter:description" content="The Spine — an award-quality interactive digital exhibition portfolio by Moiz Alqamari." />
+
+    <!-- Theme colour for mobile browsers -->
+    <meta name="theme-color" content="#020608" />
+    <meta name="color-scheme" content="dark" />
+
+    <!-- Preconnect Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <!-- Preload critical display font used by Hero -->
+    <link
+      rel="preload"
+      href="https://fonts.gstatic.com/s/bricolagegrotesque/v10/3y9I6as8bTXq_nANBjzKo3IeZx8z6up_4OtwEq1O.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <!-- Preload hero display fonts -->
+    <link
+      rel="preload"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap"
+      as="style"
+      onload="this.onload=null;this.rel='stylesheet'"
+    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
+
+    <ClientRouter />
+  </head>
+
+  <body class="bg-bg-dark text-white font-text antialiased overflow-x-hidden selection:bg-electric-blue selection:text-white">
+    <!-- Cursor ambient glow — uses transform for GPU compositing -->
+    <div id="cursor-glow" aria-hidden="true"></div>
+
+    <slot />
+
+    <script>
+      import Lenis from 'lenis';
+
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (!prefersReducedMotion) {
+        const lenis = new Lenis({
+          duration: 1.2,
+          easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          gestureOrientation: 'vertical',
+        });
+
+        function raf(time: number) {
+          lenis.raf(time);
+          requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+        (window as any).lenis = lenis;
+
+        // Cursor glow — use GPU-composited transform instead of left/top
+        const glow = document.getElementById('cursor-glow');
+        if (glow) {
+          let glowX = -9999, glowY = -9999;
+          let glowRafId = 0;
+
+          window.addEventListener('mousemove', (e) => {
+            glowX = e.clientX;
+            glowY = e.clientY;
+            if (!glowRafId) {
+              glowRafId = requestAnimationFrame(() => {
+                glow.style.transform = `translate(calc(${glowX}px - 50%), calc(${glowY}px - 50%))`;
+                glowRafId = 0;
+              });
+            }
+          }, { passive: true });
+        }
+      }
+    </script>
+  </body>
+</html>

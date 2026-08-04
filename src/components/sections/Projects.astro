@@ -1,0 +1,169 @@
+---
+const projects = [
+  {
+    id: "01",
+    title: "Design Studio",
+    year: "2026",
+    desc: "A Professional Design Studio website with a unique and elegant UI and GSAP animations.",
+    tags: ["Astro", "TypeScript", "Tailwind v4", "GSAP", "Lenis"],
+    github: "https://github.com/MoizAlqamari/Amir-Ali-Design-Studio",
+    live: "https://amiralidesignstudio.netlify.app/",
+    color: "from-blue-500/10 to-cyan-500/5",
+    thumbnail: "/1.webp",
+  },
+  {
+    id: "02",
+    title: "Law Firm",
+    year: "2026",
+    desc: "A production-grade law firm website with very elegant and minimal UI and Anime.js animations.",
+    tags: ["Astro", "TypeScript", "Tailwind v4", "Anime.js", "Lenis"],
+    github: "https://github.com/MoizAlqamari/Faraz-Law-Associates",
+    live: "https://farazlawfirm.netlify.app/",
+    color: "from-violet-500/10 to-purple-500/5",
+    thumbnail: "/3.webp",
+  },
+  {
+    id: "03",
+    title: "Coffee Shop",
+    year: "2026",
+    desc: "A full-stack coffee shop website with a very minimal yet modern UI and Framer Motion animations.",
+    tags: ["Astro", "TypeScript", "Tailwind v4", "Framer Motion", "Lenis"],
+    github: "https://github.com/MoizAlqamari/Mazi-Coffee",
+    live: "https://mazicoffee.netlify.app/",
+    color: "from-emerald-500/10 to-teal-500/5",
+    thumbnail: "/4.webp",
+  },
+  {
+    id: "04",
+    title: "The Portfolio",
+    year: "2025",
+    desc: "A high-performance portfolio website with optimistic UI, edge-deployed SSR, image CDN pipeline, and Core Web Vitals scores above 95 on mobile.",
+    tags: ["React", "Next.js", "Tailwind v4", "Framer Motion", "Lenis"],
+    github: "https://github.com/MoizAlqamari/Rabaab-Portfolio",
+    live: "https://rabaab-portfolio.vercel.app/",
+    color: "from-orange-500/10 to-amber-500/5",
+    thumbnail: "/5.webp",
+  },
+];
+---
+
+<section id="projects" class="min-h-[100dvh] w-full px-6 py-24 relative overflow-hidden bg-transparent border-t border-border-hairline/20">
+  <div class="max-w-6xl w-full mx-auto flex flex-col gap-16 z-10 relative">
+
+    <div class="flex flex-col gap-4">
+      <p class="font-mono text-[10px] uppercase tracking-[0.25em] text-gray-muted">EXHIBITION 04 / PORTFOLIO</p>
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <h2 class="font-display text-4xl sm:text-5xl font-semibold tracking-tight text-white">
+          Selected Works
+        </h2>
+        <p class="font-mono text-[10px] text-gray-500 uppercase tracking-widest">{projects.length} PROJECTS</p>
+      </div>
+    </div>
+
+    <!-- Project grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="projects-grid">
+      {projects.map((project, i) => (
+        <article
+          class="project-card opacity-0 translate-y-12 group relative rounded-2xl overflow-hidden border border-border-hairline bg-bg-midnight/85 backdrop-blur-md hover:border-electric-blue/40 transition-all duration-500 flex flex-col"
+          data-index={i}
+        >
+          <!-- Spine anchor -->
+          <div data-spine-anchor class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-1 h-1 pointer-events-none opacity-0"></div>
+
+          <!-- Thumbnail -->
+          <div class="relative aspect-video bg-bg-midnight border-b border-border-hairline overflow-hidden flex items-center justify-center">
+            {project.thumbnail && (
+              <img
+                src={project.thumbnail}
+                alt={`${project.title} Preview`}
+                class="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700 ease-out"
+              />
+            )}
+            <!-- Animated grid lines -->
+            <div class="absolute inset-0 opacity-15 group-hover:opacity-30 transition-opacity duration-700 pointer-events-none"
+              style="background-image: linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px); background-size: 40px 40px;">
+            </div>
+            <!-- Corner marks -->
+            <div class="absolute top-4 left-4 w-4 h-4 border-t border-l border-white/20 pointer-events-none"></div>
+            <div class="absolute top-4 right-4 w-4 h-4 border-t border-r border-white/20 pointer-events-none"></div>
+            <div class="absolute bottom-4 left-4 w-4 h-4 border-b border-l border-white/20 pointer-events-none"></div>
+            <div class="absolute bottom-4 right-4 w-4 h-4 border-b border-r border-white/20 pointer-events-none"></div>
+            <!-- Hover glow -->
+            <div class="absolute inset-0 bg-gradient-to-t from-bg-dark/80 via-bg-dark/20 to-transparent pointer-events-none"></div>
+          </div>
+
+          <!-- Card body -->
+          <div class="p-7 flex flex-col gap-4 flex-1">
+            <div class="flex items-start justify-between gap-4">
+              <h3 class="font-display text-xl font-semibold text-white group-hover:text-electric-blue-light transition-colors duration-300 leading-snug">
+                {project.title}
+              </h3>
+              <span class="font-mono text-[9px] text-gray-500 flex-shrink-0 mt-1">{project.year}</span>
+            </div>
+
+            <p class="font-text text-sm text-gray-muted leading-relaxed flex-1">
+              {project.desc}
+            </p>
+
+            <!-- Tech tags -->
+            <div class="flex flex-wrap gap-2">
+              {project.tags.map(tag => (
+                <span class="font-mono text-[9px] uppercase tracking-wider text-gray-500 border border-border-hairline rounded-full px-3 py-1 group-hover:border-electric-blue/30 group-hover:text-electric-blue-light transition-all duration-400">
+                  {tag}
+                </span>
+              ))}
+            </div>
+
+            <!-- Action row -->
+            <div class="flex items-center gap-6 pt-4 mt-auto border-t border-border-hairline/50 font-mono text-[10px] text-gray-muted uppercase tracking-wider">
+              <a href={project.github}
+                target="_blank"
+                class="flex items-center gap-2 hover:text-white transition-colors duration-200 group/link"
+                aria-label={`View ${project.title} on GitHub`}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="opacity-60 group-hover/link:opacity-100 transition-opacity">
+                  <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+                </svg>
+                GitHub
+              </a>
+              <a href={project.live}
+                target="_blank"
+                class="flex items-center gap-2 hover:text-white transition-colors duration-200 group/link ml-auto"
+                aria-label={`View ${project.title} live`}>
+                Live Demo
+                <span class="group-hover/link:translate-x-1 transition-transform duration-200 inline-block">&rarr;</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  import { animate, stagger } from 'animejs';
+
+  document.addEventListener('astro:page-load', () => {
+    const grid = document.getElementById('projects-grid');
+    if (!grid) return;
+
+    let revealed = false;
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && !revealed) {
+          revealed = true;
+          animate('.project-card', {
+            opacity:    [0, 1],
+            translateY: [48, 0],
+            duration:   1000,
+            delay:      stagger(140),
+            easing:     'easeOutExpo',
+          });
+          observer.disconnect();
+        }
+      });
+    }, { threshold: 0.08 });
+
+    observer.observe(grid);
+  });
+</script>

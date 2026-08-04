@@ -1,0 +1,123 @@
+---
+const faqs = [
+  {
+    q: "What is your development philosophy?",
+    a: "I design for continuous experience first, then engineer the technical architecture to support it. Code should serve the story, not the other way around.",
+  },
+  {
+    q: "Do you work with clients or exclusively on personal projects?",
+    a: "Both. I take on select client collaborations where creative freedom and technical ambition align. Reach out and we can talk through what makes sense.",
+  },
+  {
+    q: "What tools and technologies do you primarily use?",
+    a: "Astro, TypeScript, Tailwind CSS v4, Anime.js, and Lenis form my current core stack. Figma for design systems. I choose tools based on project requirements, not trends.",
+  },
+  {
+    q: "How do you approach performance in animation-heavy projects?",
+    a: "Everything animates using CSS transform and opacity exclusively — no layout-triggering properties. Physics loops run outside React render cycles. Reduced motion is always respected.",
+  },
+  {
+    q: "Are you available for freelance work?",
+    a: "Selectively. I prioritize projects where design quality and technical depth are the primary goals. Send me a message through the Social section above.",
+  },
+];
+---
+
+<section
+  id="faq"
+  class="min-h-screen w-full flex items-center px-6 py-24 relative overflow-hidden bg-transparent border-t border-border-hairline/20"
+>
+  <div class="max-w-3xl w-full mx-auto flex flex-col gap-16 z-10 relative">
+    <!-- Spine anchor at section center -->
+    <div
+      data-spine-anchor
+      class="absolute left-[44%] top-1/2 -translate-x-1/2 -translate-y-1/2 w-1 h-1 pointer-events-none opacity-0"
+    >
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <p
+        class="font-mono text-[10px] uppercase tracking-[0.25em] text-gray-muted"
+      >
+        EXHIBITION 08 / QUESTIONS
+      </p>
+      <h2
+        class="font-display text-4xl sm:text-5xl font-semibold tracking-tight text-white"
+      >
+        Common Questions
+      </h2>
+    </div>
+
+    <div class="flex flex-col gap-3" id="faq-list">
+      {
+        faqs.map((item, i) => (
+          <div
+            class="faq-item border border-border-hairline rounded-xl overflow-hidden bg-bg-midnight/20 hover:border-border-hairline/50 transition-colors duration-300"
+            data-faq={i}
+          >
+            <button
+              class="w-full p-6 text-left font-display text-base font-medium text-white flex justify-between items-start gap-4 hover:bg-white/[0.02] transition-colors duration-200 group"
+              aria-expanded="false"
+              aria-controls={`faq-answer-${i}`}
+              id={`faq-btn-${i}`}
+            >
+              <span class="leading-snug">{item.q}</span>
+              <span class="faq-icon flex-shrink-0 w-5 h-5 rounded-full border border-border-hairline flex items-center justify-center text-gray-muted group-hover:border-electric-blue/40 group-hover:text-electric-blue-light transition-all duration-300 mt-0.5 text-xs font-mono">
+                +
+              </span>
+            </button>
+            <div
+              class="faq-answer max-h-0 overflow-hidden transition-all duration-500 ease-out"
+              id={`faq-answer-${i}`}
+              role="region"
+              aria-labelledby={`faq-btn-${i}`}
+            >
+              <p class="px-6 pb-6 font-text text-sm text-gray-muted leading-relaxed border-t border-border-hairline/40 pt-4">
+                {item.a}
+              </p>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const items = document.querySelectorAll(".faq-item");
+
+    items.forEach((item) => {
+      const btn = item.querySelector("button");
+      const answer = item.querySelector(".faq-answer") as HTMLElement;
+      const icon = item.querySelector(".faq-icon") as HTMLElement;
+
+      if (!btn || !answer || !icon) return;
+
+      btn.addEventListener("click", () => {
+        const isOpen = btn.getAttribute("aria-expanded") === "true";
+
+        // Close all others
+        items.forEach((other) => {
+          const otherBtn = other.querySelector("button");
+          const otherAnswer = other.querySelector(".faq-answer") as HTMLElement;
+          const otherIcon = other.querySelector(".faq-icon") as HTMLElement;
+          if (otherBtn && otherAnswer && otherIcon) {
+            otherBtn.setAttribute("aria-expanded", "false");
+            otherAnswer.style.maxHeight = "0";
+            otherIcon.textContent = "+";
+            otherIcon.style.transform = "rotate(0deg)";
+          }
+        });
+
+        // Toggle current
+        if (!isOpen) {
+          btn.setAttribute("aria-expanded", "true");
+          answer.style.maxHeight = answer.scrollHeight + "px";
+          icon.textContent = "−";
+          icon.style.transform = "rotate(0deg)";
+        }
+      });
+    });
+  });
+</script>
